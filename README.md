@@ -127,7 +127,7 @@ difficulty, twelve each; `scripts/hard_set.py` prints this table):
 An image counts as read when every code in it is read. zxing-cpp 3.2.2 with
 its default options on the image turned grey; the seven misses are the same
 seven images the Rust crate misses. With the default budget a call took 35 ms
-on average and 220 ms at most on an Apple-silicon laptop. These are images
+on average and 220 ms at most on an otherwise idle Apple-silicon laptop. These are images
 built to be hard, not a sample of real uploads.
 
 ## Options
@@ -217,10 +217,12 @@ same.
 
 ## Data files
 
-None. `scripts/dump_hard_set` (a small Rust program, run against a
-checkout of targa-qr-rs) writes the 144 hard images, and
-`TARGA_QR_HARD_SET=<folder> pytest` replays them; the test suite also
-builds 72 hard images of its own with [segno](https://pypi.org/project/segno/).
+None in the package. The tests read the 144 hard images of the Rust crate
+from `tests/data/qr` (`hard_set.json` lists each image with its SHA-256 and
+the payloads it holds), copied from the shared test data of the Targa tools
+(targa-testdata) and left out of the sdist; the suite also builds 72 hard
+images of its own with [segno](https://pypi.org/project/segno/).
+`python scripts/hard_set.py` prints the table above.
 
 ## Development
 

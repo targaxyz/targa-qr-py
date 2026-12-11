@@ -1,8 +1,8 @@
-"""Hard images: generated here, and optionally the 144-image set of the Rust
-crate targa-qr (see scripts/hard_set.py for how to produce and measure it)."""
+"""Hard images: generated here, and the 144-image set of the Rust crate
+targa-qr, shared through targa-testdata (tests/data/qr)."""
 
+import hashlib
 import json
-import os
 import random
 from pathlib import Path
 
@@ -89,11 +89,21 @@ def test_generated_hard_images():
     assert total >= 72, summary
 
 
-@pytest.mark.skipif(not os.environ.get("TARGA_QR_HARD_SET"), reason="set TARGA_QR_HARD_SET to the dumped Rust set")
+HARD_SET = Path(__file__).parent / "data" / "qr" / "hard_set.json"
+
+
+@pytest.mark.skipif(not (HARD_SET.parent / "images").is_dir(), reason="the images are not in the sdist")
 def test_rust_hard_set():
-    folder = Path(os.environ["TARGA_QR_HARD_SET"])
-    index = json.loads((folder / "index.json").read_text())
+    """The 144 hard images of the Rust crate targa-qr, from targa-testdata."""
+    cases = json.loads(HARD_SET.read_text())["cases"]
+    assert len(cases) == 144
     options = Options(time_budget=3)
-    read_here = sum(read((folder / c["file"]).read_bytes(), c["expect"], options) for c in index)
-    # Measured 137 of 144 at release, the same images as the Rust crate misses.
-    assert read_here >= 137, read_here
+    read_here = []
+    for case in cases:
+        data = (HARD_SET.parent / case["file"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == case["sha256"], case["name"]
+        if read(data, case["expect"], options):
+            read_here.append(case["name"])
+    # Measured 137 of 144 at release, as the Rust crate; the seven misses are
+    # the same images (small-6, -8, -10, blurred-6, -9, -10, jpeg-9).
+    assert len(read_here) >= 137, len(read_here)

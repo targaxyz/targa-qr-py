@@ -48,6 +48,9 @@ packages = ["src/targa_qr"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "scripts", "README.md", "CHANGELOG.md", "LICENSE"]
+# The 33 MB of hard images stay in the repository; the test that reads them
+# skips without them.
+exclude = ["tests/data/qr/images"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

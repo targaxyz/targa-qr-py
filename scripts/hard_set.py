@@ -1,8 +1,8 @@
 """Measures this package on the hard image set of the Rust crate targa-qr,
-family by family, next to the Rust crate and one plain zxing-cpp call.
+family by family, next to the Rust crate (137 of 144, its README) and one
+plain zxing-cpp call. The images come from targa-testdata, in tests/data/qr.
 
-    cargo run --release --manifest-path scripts/dump_hard_set/Cargo.toml -- /tmp/hard_set
-    python scripts/hard_set.py /tmp/hard_set
+    python scripts/hard_set.py
 """
 
 import io
@@ -17,9 +17,13 @@ from PIL import Image
 import targa_qr
 
 
+RUST = {"inverted": 12, "small_in_large": 9, "tiny_modules": 12, "low_contrast": 12, "coloured": 12, "logo": 12,
+        "rotated": 12, "blurred": 9, "jpeg": 11, "no_quiet_zone": 12, "several": 12, "combined": 12}
+
+
 def main(folder: str) -> None:
     root = Path(folder)
-    index = json.loads((root / "index.json").read_text())
+    index = json.loads((root / "hard_set.json").read_text())["cases"]
     rows: dict[str, list[int]] = {}
     took = []
     missed = []
@@ -35,7 +39,6 @@ def main(folder: str) -> None:
         row = rows.setdefault(case["family"], [0, 0, 0, 0, 0])
         row[0] += 1
         row[1] += all(e in plain for e in expect)
-        row[2] += case["rust_read"]
         row[3] += all(e in default for e in expect)
         row[4] += all(e in patient for e in expect)
         if not all(e in patient for e in expect):
@@ -44,6 +47,7 @@ def main(folder: str) -> None:
     print("|---|---|---|---|---|---|")
     total = [0] * 5
     for family, row in rows.items():
+        row[2] = RUST.get(family, 0)
         print(f"| {family} | " + " | ".join(map(str, row)) + " |")
         total = [a + b for a, b in zip(total, row)]
     print("| **All** | " + " | ".join(f"**{v}**" for v in total) + " |")
@@ -52,4 +56,4 @@ def main(folder: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).parent.parent / "tests" / "data" / "qr"))
