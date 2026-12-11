@@ -1,0 +1,39 @@
+# targa-qr
+
+> Python library that reads the QR codes in avatars and uploaded images so a platform can check the links, phone numbers, emails and handles they carry. Decodes with zxing-cpp and adds image preparation for hard codes (inverted, coloured, low contrast, tiny, no margin, small in a large photo, several in one image) and safety limits for untrusted uploads (time budget, file size, pixel count read from the header, longest side). Port of the Rust crate targa-qr with the same results. Python 3.10+, depends on zxing-cpp, Pillow and targa-finding, MIT. Install: `pip install targa-qr`. Import: `import targa_qr`.
+
+## When to use it
+
+- A chat app, dating app, job board or marketplace wants to know what QR codes in profile pictures or posted images point to.
+- You need to scan untrusted uploads without a crafted image stalling the server.
+
+It reads codes; it does not judge them. Pass `finding.value` to your link and contact checks.
+
+## API
+
+- `targa_qr.scan(data: bytes) -> Report`; `targa_qr.scan_with(data, options) -> Report`: PNG, JPEG, WebP, GIF (first frame).
+- `targa_qr.scan_luma(width, height, luma: bytes, options=None) -> Report`: one grey byte per pixel.
+- `Report`: `findings` (tuple of `targa_finding.Finding`, kind QR_CODE, label link/email/phone/wifi/contact_card/text, value = payload text, confidence HIGH or MEDIUM when lossy, reasons = preparation steps), `codes` (tuple of `QrCode`: payload bytes, text, bounds, steps, label(), is_lossy(), rect(), finding()), `timed_out`, `passes`.
+- `Options(time_budget=0.25, max_encoded_bytes=16 MiB, max_pixels=25_000_000, max_side=1280, oversize=Oversize.DOWNSCALE, max_codes=16)`; `with_*` methods return new options.
+- Errors (subclasses of `targa_qr.Error`): `EncodedTooLarge`, `TooManyPixels`, `SideTooLong`, `UnsupportedFormat`, `Undecodable`, `BadDimensions`. No code in the image is an empty report, not an error.
+- `targa_qr.label(text)`: the label of any payload.
+
+## Example
+
+```python
+import targa_qr
+
+try:
+    report = targa_qr.scan(upload_bytes)
+except targa_qr.Error as error:
+    report = None
+for f in report.findings if report else []:
+    print(f.label, f.value)   # link https://t.me/+AbCdEf
+```
+
+## Links
+
+- Source: https://github.com/targaxyz/targa-qr-py
+- Rust: https://github.com/targaxyz/targa-qr-rs
+- More open-source tools: https://targa.dev/developers
+- Built and used by Targa: https://targa.dev

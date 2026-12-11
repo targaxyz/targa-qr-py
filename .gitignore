@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+scripts/dump_hard_set/target/
+scripts/dump_hard_set/Cargo.lock

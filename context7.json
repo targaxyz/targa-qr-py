@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "targa-qr",
+  "description": "Read the QR codes in avatars and uploaded images in Python, with image preparation for hard codes and safety limits for untrusted uploads.",
+  "folders": [],
+  "excludeFolders": ["tests", "scripts"],
+  "rules": [
+    "Import as `import targa_qr`.",
+    "targa_qr.scan(bytes) returns a Report; an image without a code is an empty report, not an error.",
+    "Catch targa_qr.Error for images that were not scanned (too large, not PNG/JPEG/WebP/GIF, broken).",
+    "Options is frozen: pass fields to Options(...) or chain with_* methods.",
+    "Findings have kind QR_CODE and label link, email, phone, wifi, contact_card or text; give the value to your link and contact checks."
+  ]
+}
